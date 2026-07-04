@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApnaCare — Stay Connected With Your Parents</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff; }
+
+    /* NAVBAR */
+    nav {
+      background: #1a4a35; padding: 16px 48px;
+      display: flex; justify-content: space-between;
+      align-items: center; position: sticky;
+      top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+    }
+    .logo { color: white; font-size: 24px; font-weight: 800; letter-spacing: 0.5px; }
+    .logo span { color: #52b788; }
+    .nav-links { display: flex; gap: 12px; align-items: center; }
+    .nav-links a {
+      color: rgba(255,255,255,0.85); text-decoration: none;
+      font-size: 15px; padding: 8px 16px;
+      border-radius: 6px; transition: 0.2s;
+    }
+    .nav-links a:hover { background: rgba(255,255,255,0.1); }
+    .btn-nav { background: #52b788 !important; color: white !important; font-weight: 600 !important; }
+    .btn-nav:hover { background: #40916c !important; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #1a4a35 0%, #2d6a4f 50%, #40916c 100%);
+      color: white; padding: 120px 48px 100px; text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 20px; border-radius: 50px;
+      font-size: 13px; margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-size: 52px; font-weight: 800;
+      line-height: 1.15; margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+    .hero h1 span { color: #b7e4c7; }
+    .hero p {
+      font-size: 18px; opacity: 0.88;
+      max-width: 540px; margin: 0 auto 40px; line-height: 1.7;
+    }
+    .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn-white {
+      background: white; color: #1a4a35;
+      padding: 16px 40px; border-radius: 10px;
+      text-decoration: none; font-size: 16px;
+      font-weight: 700; transition: 0.2s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+    .btn-outline {
+      background: transparent; color: white;
+      border: 2px solid rgba(255,255,255,0.6);
+      padding: 16px 40px; border-radius: 10px;
+      text-decoration: none; font-size: 16px; font-weight: 600; transition: 0.2s;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: white; }
+
+    /* STATS */
+    .stats {
+      background: white; padding: 48px;
+      display: flex; justify-content: center;
+      gap: 60px; flex-wrap: wrap;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    .stat-item { text-align: center; }
+    .stat-item h2 { font-size: 40px; font-weight: 800; color: #1a4a35; }
+    .stat-item p { font-size: 14px; color: #666; margin-top: 4px; }
+
+    /* WHY SECTION */
+    .why {
+      background: #f8fffe; padding: 80px 48px; text-align: center;
+    }
+    .section-tag {
+      color: #40916c; font-size: 13px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .why h2 { font-size: 34px; color: #1a4a35; margin-bottom: 16px; font-weight: 700; }
+    .why p { color: #666; font-size: 16px; max-width: 600px; margin: 0 auto 48px; line-height: 1.7; }
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px; max-width: 1000px; margin: 0 auto;
+    }
+    .why-card {
+      background: white; border-radius: 16px;
+      padding: 32px 24px; border: 1px solid #e8f5e9;
+      transition: 0.2s; text-align: left;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .why-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(45,106,79,0.12); border-color: #52b788; }
+    .why-card .icon { font-size: 32px; margin-bottom: 16px; display: block; }
+    .why-card h3 { color: #1a4a35; margin-bottom: 10px; font-size: 17px; }
+    .why-card p { color: #666; font-size: 14px; line-height: 1.6; }
+
+    /* FEATURES */
+    .features { padding: 80px 48px; background: white; text-align: center; }
+    .features h2 { font-size: 34px; color: #1a4a35; margin-bottom: 48px; font-weight: 700; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px; max-width: 1000px; margin: 0 auto;
+    }
+    .feat-card {
+      background: #f8fffe; border-radius: 14px;
+      padding: 28px 20px; border: 1px solid #e8f5e9;
+      text-align: center; transition: 0.2s;
+    }
+    .feat-card:hover { background: #d8f3dc; transform: translateY(-3px); }
+    .feat-card .icon { font-size: 36px; margin-bottom: 12px; }
+    .feat-card h3 { color: #1a4a35; font-size: 15px; margin-bottom: 8px; }
+    .feat-card p { color: #777; font-size: 13px; line-height: 1.5; }
+
+    /* HOW IT WORKS */
+    .how { padding: 80px 48px; background: #f8fffe; text-align: center; }
+    .how h2 { font-size: 34px; color: #1a4a35; margin-bottom: 48px; font-weight: 700; }
+    .steps-row {
+      display: flex; justify-content: center;
+      gap: 0; max-width: 900px; margin: 0 auto; flex-wrap: wrap;
+    }
+    .step { flex: 1; min-width: 180px; padding: 28px 20px; position: relative; }
+    .step:not(:last-child)::after {
+      content: '→'; position: absolute;
+      right: -8px; top: 36px;
+      font-size: 20px; color: #52b788;
+    }
+    .step .num {
+      background: linear-gradient(135deg, #2d6a4f, #52b788);
+      color: white; width: 44px; height: 44px;
+      border-radius: 50%; display: flex;
+      align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px;
+      margin: 0 auto 16px;
+      box-shadow: 0 4px 12px rgba(45,106,79,0.3);
+    }
+    .step h4 { color: #1a4a35; margin-bottom: 8px; font-size: 15px; }
+    .step p { font-size: 13px; color: #666; line-height: 1.5; }
+
+    /* TESTIMONIAL */
+    .testimonial {
+      background: linear-gradient(135deg, #1a4a35, #2d6a4f);
+      padding: 80px 48px; text-align: center; color: white;
+    }
+    .testimonial h2 { font-size: 34px; margin-bottom: 48px; font-weight: 700; }
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px; max-width: 900px; margin: 0 auto;
+    }
+    .testi-card {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px; padding: 28px;
+      text-align: left; backdrop-filter: blur(4px);
+    }
+    .testi-card p { font-size: 15px; line-height: 1.7; opacity: 0.9; margin-bottom: 16px; }
+    .testi-card .name { font-weight: 700; color: #b7e4c7; font-size: 14px; }
+    .stars { color: #ffd700; font-size: 16px; margin-bottom: 12px; }
+
+    /* CTA */
+    .cta { background: white; text-align: center; padding: 80px 48px; }
+    .cta h2 { font-size: 34px; color: #1a4a35; margin-bottom: 16px; font-weight: 700; }
+    .cta p { color: #666; margin-bottom: 32px; font-size: 16px; }
+
+    /* CONTACT */
+    .contact {
+      background: #f8fffe; padding: 60px 48px; text-align: center;
+    }
+    .contact h2 { font-size: 28px; color: #1a4a35; margin-bottom: 32px; font-weight: 700; }
+    .contact-grid {
+      display: flex; justify-content: center;
+      gap: 40px; flex-wrap: wrap; max-width: 700px; margin: 0 auto;
+    }
+    .contact-item {
+      display: flex; align-items: center; gap: 12px;
+      background: white; padding: 16px 24px;
+      border-radius: 12px; border: 1px solid #e8f5e9;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      text-decoration: none;
+    }
+    .contact-item .ci { font-size: 24px; }
+    .contact-item div h4 { color: #1a4a35; font-size: 13px; margin-bottom: 2px; }
+    .contact-item div p { color: #555; font-size: 14px; font-weight: 600; }
+
+    /* FOOTER */
+    footer {
+      background: #0f2d1e; color: rgba(255,255,255,0.6);
+      padding: 32px 48px;
+      display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 16px;
+      font-size: 14px;
+    }
+    footer .logo-f { color: white; font-size: 20px; font-weight: 800; }
+    footer .logo-f span { color: #52b788; }
+    footer .footer-links { display: flex; gap: 24px; }
+    footer .footer-links a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 13px; }
+    footer .footer-links a:hover { color: #52b788; }
+    footer p { text-align: center; width: 100%; margin-top: 16px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="logo">🏥 Apna<span>Care</span></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="#contact">Contact</a>
+      <a href="/register">Register</a>
+      <a href="/login" class="btn-nav">Login</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">🌍 Trusted by NRI Families Worldwide</div>
+    <h1>Stay Connected<br>With Your <span>Parents</span></h1>
+    <p>Real-time health monitoring for your parents in India. Track BP, medicines, and get instant SOS alerts — no matter where you are in the world.</p>
+    <div class="hero-btns">
+      <a href="/register" class="btn-white">🚀 Get Started Free</a>
+      <a href="/login" class="btn-outline">Login to Dashboard →</a>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-item">
+      <h2>500+</h2>
+      <p>Families Connected</p>
+    </div>
+    <div class="stat-item">
+      <h2>10K+</h2>
+      <p>Health Check-ins Done</p>
+    </div>
+    <div class="stat-item">
+      <h2>99%</h2>
+      <p>Alert Delivery Rate</p>
+    </div>
+    <div class="stat-item">
+      <h2>24/7</h2>
+      <p>Always Monitoring</p>
+    </div>
+  </div>
+
+  <!-- WHY APNACARE -->
+  <div class="why" id="features">
+    <div class="section-tag">Why ApnaCare?</div>
+    <h2>Peace of Mind, From Any Corner of the World</h2>
+    <p>Millions of Indians live abroad and worry about their aging parents every single day. ApnaCare bridges that distance with technology and love.</p>
+    <div class="why-grid">
+      <div class="why-card">
+        <span class="icon">❤️</span>
+        <h3>Built With Love</h3>
+        <p>Designed specifically for Indian families — simple enough for parents, powerful enough for children abroad.</p>
+      </div>
+      <div class="why-card">
+        <span class="icon">⚡</span>
+        <h3>Real-Time Updates</h3>
+        <p>No delays. The moment your parents check in, you see it on your dashboard — instantly.</p>
+      </div>
+      <div class="why-card">
+        <span class="icon">🔒</span>
+        <h3>Private & Secure</h3>
+        <p>Your family's health data is private and secure. Only you and your parents can see it.</p>
+      </div>
+      <div class="why-card">
+        <span class="icon">📱</span>
+        <h3>Super Simple UI</h3>
+        <p>Parents don't need to be tech-savvy. Big buttons, clear text — anyone can use it in seconds.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="features">
+    <div class="section-tag">Features</div>
+    <h2>Everything You Need to Care From Afar</h2>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="icon">😊</div>
+        <h3>Daily Check-in</h3>
+        <p>Parents share how they feel with one tap every morning.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon">🩺</div>
+        <h3>Health Tracking</h3>
+        <p>Monitor BP and sugar levels with visual trend charts.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon">💊</div>
+        <h3>Medicine Tracker</h3>
+        <p>Set schedules, get reminders, never miss a dose.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon">🚨</div>
+        <h3>SOS Emergency</h3>
+        <p>One red button — instant emergency alert to you.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon">📊</div>
+        <h3>Health Charts</h3>
+        <p>7-day BP trends visualized with beautiful graphs.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon">📍</div>
+        <h3>Location Status</h3>
+        <p>Know if your parents are home or outside — always.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="how" id="how">
+    <div class="section-tag">Process</div>
+    <h2>How It Works</h2>
+    <div class="steps-row">
+      <div class="step">
+        <div class="num">1</div>
+        <h4>Register</h4>
+        <p>Child signs up and links their parents to the app</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h4>Parents Check-in</h4>
+        <p>Parents do daily health check-in from their phone</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h4>Monitor</h4>
+        <p>Child sees everything live on their dashboard</p>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <h4>Get Alerts</h4>
+        <p>Instant alerts for emergencies or missed medicines</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="testimonial">
+    <h2>💬 What Families Say</h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p>"My parents are in Ahmedabad and I'm in Canada. ApnaCare gives me peace of mind every single day. I can see Papa's BP in real time!"</p>
+        <div class="name">— Rahul Sharma, Toronto 🇨🇦</div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p>"Mummy ne SOS button dabaya aur mujhe turant pata chal gaya. Neighbours ko alert kiya aur woh 5 minute mein pahunch gaye!"</p>
+        <div class="name">— Priya Patel, London 🇬🇧</div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p>"The medicine tracker is amazing. Dad never misses his BP tablets now. This app is a blessing for NRI families."</p>
+        <div class="name">— Arjun Mehta, Dubai 🇦🇪</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <div class="section-tag">Get Started</div>
+    <h2>Start Caring From Anywhere Today</h2>
+    <p>Join 500+ NRI families who trust ApnaCare to keep their parents safe.</p>
+    <a href="/register" class="btn-white" 
+       style="display:inline-block; background:#1a4a35; color:white;">
+      🚀 Create Free Account
+    </a>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="contact" id="contact">
+    <h2>📞 Contact Us</h2>
+    <div class="contact-grid">
+      <div class="contact-item">
+        <div class="ci">📱</div>
+        <div>
+          <h4>Phone / WhatsApp</h4>
+          <p>+91 98765 43210</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="ci">📧</div>
+        <div>
+          <h4>Email</h4>
+          <p>support@apnacare.in</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="ci">📍</div>
+        <div>
+          <h4>Location</h4>
+          <p>Ahmedabad, Gujarat 🇮🇳</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="logo-f">🏥 Apna<span>Care</span></div>
+    <div class="footer-links">
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="#contact">Contact</a>
+      <a href="/register">Register</a>
+      <a href="/login">Login</a>
+    </div>
+    <p>© 2026 ApnaCare — Keeping Families Connected Across the World 💚 | Made with ❤️ in Ahmedabad</p>
+  </footer>
+
+</body>
+</html>

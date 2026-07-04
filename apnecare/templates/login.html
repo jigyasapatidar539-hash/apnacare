@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApnaCare — Login</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f7ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 44px 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 420px;
+    }
+    .logo {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: #1a4a35;
+      margin-bottom: 6px;
+    }
+    .logo span { color: #52b788; }
+    .subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      display: block;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 15px;
+      margin-bottom: 20px;
+      transition: 0.2s;
+      outline: none;
+    }
+    input:focus { border-color: #52b788; }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #2d6a4f, #52b788);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    #message {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+      min-height: 20px;
+    }
+    .bottom {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #888;
+    }
+    .bottom a { color: #2d6a4f; font-weight: 600; text-decoration: none; }
+    .divider {
+      text-align: center;
+      color: #ccc;
+      margin: 4px 0 20px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">🏥 Apna<span>Care</span></div>
+  <div class="subtitle">Login to your account</div>
+
+  <label>Email Address</label>
+  <input type="email" id="email" placeholder="your@email.com">
+
+  <label>Password</label>
+  <input type="password" id="password" placeholder="Enter your password">
+
+  <div style="text-align:right; margin-top:-8px; margin-bottom:16px;">
+  <a href="/forgot-password" 
+     style="color:#2d6a4f; font-size:13px; text-decoration:none;">
+    Forgot Password?
+  </a>
+</div>
+
+  <button onclick="loginUser()">Login →</button>
+
+  <div id="message"></div>
+
+  <div class="bottom">
+    Don't have an account? 
+    <a href="/register">Register here</a>
+  </div>
+</div>
+
+<script>
+  async function loginUser() {
+    const email    = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const msg      = document.getElementById('message');
+
+    if (!email || !password) {
+      msg.style.color = 'red';
+      msg.innerHTML = '⚠️ Please fill all fields!';
+      return;
+    }
+
+    const response = await fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      msg.style.color = 'green';
+      msg.innerHTML = '✅ Login successful! Redirecting...';
+      if (data.role === 'parent') {
+        setTimeout(() => window.location.href = '/parent', 2000);
+      } else {
+        setTimeout(() => window.location.href = '/dashboard', 2000);
+      }
+    } else {
+      msg.style.color = 'red';
+      msg.innerHTML = '❌ ' + data.message;
+    }
+  }
+</script>
+</body>
+</html>

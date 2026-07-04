@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApnaCare — Register</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f7ff;
+      display: flex; justify-content: center;
+      align-items: center; min-height: 100vh;
+    }
+    .card {
+      background: white; padding: 44px 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      width: 100%; max-width: 420px;
+    }
+    .logo { text-align: center; font-size: 28px;
+            font-weight: 800; color: #1a4a35; margin-bottom: 6px; }
+    .logo span { color: #52b788; }
+    .subtitle { text-align: center; color: #888;
+                font-size: 14px; margin-bottom: 28px; }
+    label { font-size: 13px; font-weight: 600;
+            color: #444; display: block; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 13px 16px;
+      border: 1.5px solid #e0e0e0; border-radius: 10px;
+      font-size: 15px; margin-bottom: 16px;
+      outline: none; transition: 0.2s;
+    }
+    input:focus, select:focus { border-color: #52b788; }
+    .pass-wrap { position: relative; }
+    .pass-wrap input { padding-right: 45px; }
+    .eye-btn {
+      position: absolute; right: 12px; top: 35%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      cursor: pointer; color: #888; padding: 0;
+    }
+    button[onclick="register()"] {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #2d6a4f, #52b788);
+      color: white; border: none; border-radius: 10px;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    #message { text-align: center; margin-top: 16px;
+               font-size: 14px; min-height: 20px; }
+    .bottom { text-align: center; margin-top: 16px;
+              font-size: 14px; color: #888; }
+    .bottom a { color: #2d6a4f; font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">🏥 Apna<span>Care</span></div>
+  <div class="subtitle">Create New Account</div>
+
+  <label>Full Name</label>
+  <input type="text" id="name" placeholder="e.g. Ramesh Kumar">
+
+  <label>Email</label>
+  <input type="email" id="email" placeholder="email@example.com">
+
+  <label>Password</label>
+  <div class="pass-wrap">
+    <input type="password" id="password" placeholder="Enter strong password">
+    <button class="eye-btn" type="button" onclick="togglePassword()">
+      <svg id="eye1" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+           viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    </button>
+  </div>
+
+  <label>Confirm Password</label>
+  <div class="pass-wrap">
+    <input type="password" id="confirm_password" placeholder="Re-enter your password">
+    <button class="eye-btn" type="button" onclick="toggleConfirmPassword()">
+      <svg id="eye2" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+           viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    </button>
+  </div>
+
+  <label>Phone Number</label>
+  <input type="text" id="phone" placeholder="10 digit number">
+
+  <label>Who Are You?</label>
+  <select id="role">
+    <option value="parent">Parent (Living in India)</option>
+    <option value="child">Child (Living Abroad)</option>
+  </select>
+
+  <button onclick="register()">Register</button>
+  <div id="message"></div>
+
+  <div class="bottom">
+    Already have an account? <a href="/login">Login here</a>
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  const input = document.getElementById('password');
+  const svg = document.getElementById('eye1');
+  if (input.type === 'password') {
+    input.type = 'text';
+    svg.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  } else {
+    input.type = 'password';
+    svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+}
+
+function toggleConfirmPassword() {
+  const input = document.getElementById('confirm_password');
+  const svg = document.getElementById('eye2');
+  if (input.type === 'password') {
+    input.type = 'text';
+    svg.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  } else {
+    input.type = 'password';
+    svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+}
+
+async function register() {
+  const name     = document.getElementById('name').value.trim();
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const confirm  = document.getElementById('confirm_password').value.trim();
+  const phone    = document.getElementById('phone').value.trim();
+  const role     = document.getElementById('role').value;
+  const msg      = document.getElementById('message');
+
+  if (!name || !email || !password || !phone) {
+    msg.style.color = 'red';
+    msg.innerHTML = 'Please fill all fields!';
+    return;
+  }
+  if (password !== confirm) {
+    msg.style.color = 'red';
+    msg.innerHTML = 'Passwords do not match!';
+    return;
+  }
+  if (password.length < 6) {
+    msg.style.color = 'red';
+    msg.innerHTML = 'Password must be at least 6 characters!';
+    return;
+  }
+
+  try {
+    const response = await fetch('/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password, phone, role })
+    });
+    const data = await response.json();
+    if (data.message === 'Registered successfully!') {
+      msg.style.color = 'green';
+      msg.innerHTML = 'Registration successful! Redirecting...';
+      setTimeout(() => window.location.href = '/login', 2000);
+    } else {
+      msg.style.color = 'red';
+      msg.innerHTML = 'Error: ' + data.message;
+    }
+  } catch(err) {
+    msg.style.color = 'red';
+    msg.innerHTML = 'Error: ' + err.message;
+  }
+}
+</script>
+</body>
+</html>

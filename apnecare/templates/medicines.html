@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApnaCare — Medicines</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif;
+           background: #f0f7ff; padding: 20px; }
+    nav {
+      background: #1a4a35; padding: 16px 24px;
+      border-radius: 12px; margin-bottom: 24px;
+      display: flex; justify-content: space-between;
+      align-items: center;
+    }
+    .logo { color: white; font-size: 20px; font-weight: 700; }
+    .logo span { color: #52b788; }
+    nav a { color: white; text-decoration: none; font-size: 14px; }
+    h2 { color: #1a4a35; margin-bottom: 20px; font-size: 22px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: white; border-radius: 16px;
+      padding: 24px; border: 1px solid #e8f5e9;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .card h3 { color: #1a4a35; margin-bottom: 16px; font-size: 17px; }
+    input, select {
+      width: 100%; padding: 12px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px; font-size: 15px;
+      margin-bottom: 12px; outline: none;
+    }
+    input:focus, select:focus { border-color: #52b788; }
+    label { font-size: 13px; font-weight: 600;
+            color: #444; display: block; margin-bottom: 4px; }
+    .add-btn {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #2d6a4f, #52b788);
+      color: white; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      margin-top: 4px;
+    }
+    .add-btn:hover { opacity: 0.9; }
+    .medicine-item {
+      display: flex; justify-content: space-between;
+      align-items: center; padding: 14px;
+      border-radius: 10px; margin-bottom: 10px;
+      border: 1px solid #e8f5e9;
+      background: #f8fffe;
+    }
+    .medicine-item.taken { 
+      background: #d8f3dc; 
+      border-color: #52b788;
+    }
+    .med-info h4 { font-size: 15px; color: #1a4a35; }
+    .med-info p { font-size: 12px; color: #888; margin-top: 2px; }
+    .taken-btn {
+      padding: 8px 16px; border: none;
+      border-radius: 8px; cursor: pointer;
+      font-size: 13px; font-weight: 600;
+    }
+    .taken-btn.yes {
+      background: #52b788; color: white;
+    }
+    .taken-btn.no {
+      background: #fde8d8; color: #c0572a;
+    }
+    #add-message {
+      text-align: center; margin-top: 12px;
+      font-size: 14px; color: green;
+    }
+    .empty-msg {
+      text-align: center; color: #aaa;
+      padding: 30px; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🏥 Apna<span>Care</span></div>
+  <div>
+    <a href="/parent" style="margin-right:16px;">← Back</a>
+    <a href="/">Logout</a>
+  </div>
+</nav>
+
+<h2>💊 Medicine Tracker</h2>
+
+<div class="grid">
+
+  <!-- ADD MEDICINE (Child sets this) -->
+  <div class="card">
+    <h3>➕ Add New Medicine</h3>
+
+    <label>Medicine Name</label>
+    <input type="text" id="med-name" 
+           placeholder="e.g. Blood Pressure Tablet">
+
+    <label>Time to Take</label>
+    <input type="time" id="med-time">
+
+    <label>For Which Parent?</label>
+    <select id="med-parent">
+      <option value="1">Parent (ID: 1)</option>
+    </select>
+
+    <button class="add-btn" onclick="addMedicine()">
+      Add Medicine ✅
+    </button>
+    <div id="add-message"></div>
+  </div>
+
+  <!-- TODAY'S MEDICINES (Parent marks taken) -->
+  <div class="card">
+    <h3>📋 Today's Medicines</h3>
+    <div id="medicine-list">
+      <div class="empty-msg">Loading medicines...</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const PARENT_ID = 1;
+
+  // Add new medicine
+  async function addMedicine() {
+    const name = document.getElementById('med-name').value;
+    const time = document.getElementById('med-time').value;
+    const msg  = document.getElementById('add-message');
+
+    if (!name || !time) {
+      msg.style.color = 'red';
+      msg.innerHTML = '⚠️ Please fill all fields!';
+      return;
+    }
+
+    const res = await fetch('/add-medicine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        parent_id: PARENT_ID,
+        medicine_name: name,
+        time_to_take: time
+      })
+    });
+
+    const data = await res.json();
+    msg.style.color = 'green';
+    msg.innerHTML = '✅ Medicine added!';
+    document.getElementById('med-name').value = '';
+    document.getElementById('med-time').value = '';
+    loadMedicines();
+  }
+
+  // Load today's medicines
+  async function loadMedicines() {
+    const res  = await fetch(`/get-medicines/${PARENT_ID}`);
+    const data = await res.json();
+    const list = document.getElementById('medicine-list');
+
+    if (data.medicines.length === 0) {
+      list.innerHTML = `
+        <div class="empty-msg">
+          No medicines added yet.<br>Add from the left panel!
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = data.medicines.map(m => `
+      <div class="medicine-item ${m.taken ? 'taken' : ''}" 
+           id="med-${m.id}">
+        <div class="med-info">
+          <h4>💊 ${m.medicine_name}</h4>
+          <p>⏰ Time: ${m.time_to_take}</p>
+        </div>
+        <button class="taken-btn ${m.taken ? 'yes' : 'no'}"
+                onclick="markTaken(${m.id})">
+          ${m.taken ? '✅ Taken' : '❌ Not Yet'}
+        </button>
+      </div>
+    `).join('');
+  }
+
+  // Mark medicine as taken
+  async function markTaken(id) {
+    await fetch('/medicine-taken', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ medicine_id: id })
+    });
+    loadMedicines();
+  }
+
+  // Load on page open
+  loadMedicines();
+</script>
+
+</body>
+</html>

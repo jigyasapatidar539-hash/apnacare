@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApnaCare - Parent Home</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f7ff; padding: 20px; }
+    nav { background: #1a4a35; padding: 16px 24px; border-radius: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { color: white; font-size: 20px; font-weight: 700; }
+    .logo span { color: #52b788; }
+    nav a { color: white; text-decoration: none; font-size: 14px; margin-left: 16px; }
+    h2 { color: #1a4a35; margin-bottom: 20px; font-size: 22px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+    .card { background: white; border-radius: 16px; padding: 24px; border: 1px solid #e8f5e9; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .card h3 { color: #1a4a35; margin-bottom: 16px; font-size: 16px; }
+    .feel-btn { width: 100%; padding: 16px; font-size: 15px; border: none; border-radius: 12px; margin: 6px 0; cursor: pointer; font-weight: 600; text-align: left; }
+    .feel-btn:hover { opacity: 0.85; }
+    .good { background: #d8f3dc; color: #1a4a35; }
+    .okay { background: #fff3cd; color: #856404; }
+    .bad  { background: #fde8d8; color: #c0572a; }
+    .selected { border: 3px solid #1a4a35 !important; }
+    input { width: 100%; padding: 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-size: 15px; margin-bottom: 12px; outline: none; }
+    input:focus { border-color: #52b788; }
+    .save-btn { width: 100%; padding: 13px; background: linear-gradient(135deg, #2d6a4f, #52b788); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .save-btn:hover { opacity: 0.9; }
+    .loc-btn { width: 100%; padding: 14px; font-size: 15px; border: none; border-radius: 12px; margin: 6px 0; cursor: pointer; font-weight: 600; }
+    .loc-btn:hover { opacity: 0.85; }
+    .sos-btn { width: 100%; padding: 20px; background: linear-gradient(135deg, #d62828, #e63946); color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: 800; cursor: pointer; }
+    .sos-btn:hover { opacity: 0.9; }
+    #msg { text-align: center; margin-top: 10px; font-size: 14px; min-height: 20px; }
+    #loc-msg { text-align: center; margin-top: 10px; font-size: 14px; min-height: 20px; }
+    #warning { margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🏥 Apna<span>Care</span></div>
+  <div>
+    <a href="/medicines">💊 Medicines</a>
+    <a href="/">Logout</a>
+  </div>
+</nav>
+
+<h2>👋 Welcome! How are you feeling today?</h2>
+
+<div class="grid">
+
+  <!-- CHECK-IN -->
+  <div class="card">
+    <h3>😊 Today's Check-in</h3>
+    <button class="feel-btn good" id="btn-good" onclick="setFeeling('good')">😊 Feeling Good</button>
+    <button class="feel-btn okay" id="btn-okay" onclick="setFeeling('okay')">😐 Feeling Okay</button>
+    <button class="feel-btn bad"  id="btn-bad"  onclick="setFeeling('bad')">😟 Not Feeling Well</button>
+  </div>
+
+  <!-- HEALTH NUMBERS -->
+  <div class="card">
+    <h3>🩺 Health Numbers</h3>
+    <input type="number" id="bp_sys" placeholder="BP Upper Number (e.g. 120)">
+    <input type="number" id="bp_dia" placeholder="BP Lower Number (e.g. 80)">
+    <input type="number" id="sugar"  placeholder="Sugar Level (e.g. 110)">
+    <input type="text"   id="notes"  placeholder="Any notes? (optional)">
+    <button class="save-btn" onclick="submitHealth()">Save Health Data ✅</button>
+    <div id="msg"></div>
+    <div id="warning"></div>
+  </div>
+
+  <!-- LOCATION -->
+  <div class="card">
+    <h3>📍 My Location Status</h3>
+    <p style="color:#666; font-size:14px; margin-bottom:12px;">Let your child know where you are!</p>
+    <button class="loc-btn good" onclick="updateLocation('home')">🏠 I'm Home</button>
+    <button class="loc-btn okay" onclick="updateLocation('outside')">🚶 Going Outside</button>
+    <div id="loc-msg"></div>
+  </div>
+
+  <!-- SOS -->
+  <div class="card">
+    <h3>🚨 Emergency</h3>
+    <p style="color:#666; font-size:14px; margin-bottom:12px;">Press only in case of emergency. Your child will be alerted immediately!</p>
+    <button class="sos-btn" onclick="sendSOS()">🚨 EMERGENCY — Alert My Child!</button>
+  </div>
+
+</div>
+
+<script>
+var PARENT_ID = 1;
+var CHILD_ID  = 2;
+var selectedFeeling = 'good';
+
+function setFeeling(feeling) {
+  selectedFeeling = feeling;
+  document.getElementById('btn-good').classList.remove('selected');
+  document.getElementById('btn-okay').classList.remove('selected');
+  document.getElementById('btn-bad').classList.remove('selected');
+  document.getElementById('btn-' + feeling).classList.add('selected');
+}
+
+function submitHealth() {
+  var bp_sys = document.getElementById('bp_sys').value;
+  var bp_dia = document.getElementById('bp_dia').value;
+  var sugar  = document.getElementById('sugar').value;
+  var notes  = document.getElementById('notes').value;
+  var msg    = document.getElementById('msg');
+  var warning = document.getElementById('warning');
+
+  fetch('/checkin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      parent_id: PARENT_ID,
+      child_id: CHILD_ID,
+      feeling: selectedFeeling,
+      bp_systolic: parseInt(bp_sys) || 0,
+      bp_diastolic: parseInt(bp_dia) || 0,
+      sugar_level: parseInt(sugar) || 0,
+      notes: notes
+    })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    msg.style.color = 'green';
+    msg.innerHTML = '✅ Health data saved! Your child has been notified.';
+
+    var warn = '';
+    var bp = parseInt(bp_sys) || 0;
+    var sg = parseInt(sugar) || 0;
+
+    if (bp > 140) {
+      warn += '<div style="background:#fde8d8;border-left:4px solid #d62828;border-radius:10px;padding:14px;margin-top:8px;">' +
+        '<b style="color:#d62828;">🔴 BP High Alert!</b><br><br>' +
+        '⚠️ Aapka BP bahut high hai!<br>' +
+        '💊 Apni BP ki dawai abhi lo<br>' +
+        '🧂 Namak kam khao aaj<br>' +
+        '😌 Aaram karo<br>' +
+        '🏥 Doctor ko call karo' +
+        '</div>';
+    }
+    if (sg > 140) {
+      warn += '<div style="background:#fff3cd;border-left:4px solid #f4a261;border-radius:10px;padding:14px;margin-top:8px;">' +
+        '<b style="color:#856404;">🟡 Sugar High Alert!</b><br><br>' +
+        '⚠️ Aapka sugar high hai!<br>' +
+        '🍬 Meetha bilkul mat khao<br>' +
+        '💧 Zyada paani piyo<br>' +
+        '🥗 Sabzi khao<br>' +
+        '🏃 Thodi walk karo' +
+        '</div>';
+    }
+    if (bp > 0 && bp <= 120 && sg > 0 && sg <= 110) {
+      warn += '<div style="background:#d8f3dc;border-left:4px solid #52b788;border-radius:10px;padding:14px;margin-top:8px;">' +
+        '<b style="color:#2d6a4f;">🟢 Aap Bilkul Theek Hain!</b><br><br>' +
+        '✅ BP normal hai!<br>' +
+        '✅ Sugar normal hai!<br>' +
+        '💧 Paani peete raho<br>' +
+        '🛏️ 7-8 ghante so' +
+        '</div>';
+    }
+    warning.innerHTML = warn;
+  })
+  .catch(function(err) {
+    msg.style.color = 'red';
+    msg.innerHTML = 'Error: ' + err.message;
+  });
+}
+
+function updateLocation(status) {
+  fetch('/update-location', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ parent_id: PARENT_ID, status: status })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    var msg = document.getElementById('loc-msg');
+    msg.style.color = 'green';
+    msg.innerHTML = status === 'home' ? '✅ Marked as Home! Child notified.' : '✅ Marked as Outside! Child notified.';
+  });
+}
+
+function sendSOS() {
+  if (confirm('🚨 Send EMERGENCY alert to your child?')) {
+    fetch('/sos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ parent_id: PARENT_ID, child_id: CHILD_ID })
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      alert('🚨 Emergency alert sent! Your child will contact you soon.');
+    });
+  }
+}
+</script>
+
+</body>
+</html>

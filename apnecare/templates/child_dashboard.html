@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApnaCare - Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f7ff; padding: 20px; }
+    nav { background: #1a4a35; padding: 16px 24px; border-radius: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { color: white; font-size: 20px; font-weight: 700; }
+    .logo span { color: #52b788; }
+    nav a { color: white; text-decoration: none; font-size: 14px; }
+    h2 { color: #1a4a35; margin-bottom: 20px; font-size: 22px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; }
+    .card { background: white; border-radius: 16px; padding: 24px; border: 1px solid #e8f5e9; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .full-width { grid-column: 1 / -1; }
+    .card h3 { color: #1a4a35; margin-bottom: 16px; font-size: 16px; }
+    .status-box { padding: 16px; border-radius: 12px; text-align: center; margin-bottom: 12px; }
+    .status-good { background: #d8f3dc; }
+    .status-okay { background: #fff3cd; }
+    .status-bad { background: #fde8d8; }
+    .status-emoji { font-size: 36px; }
+    .status-text { font-size: 14px; color: #555; margin-top: 6px; }
+    .health-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; flex-wrap: wrap; gap: 4px; }
+    .health-row:last-child { border-bottom: none; }
+    .health-label { color: #888; }
+    .health-value { font-weight: 700; color: #1a4a35; }
+    .alert-item { padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
+    .alert-sos { background: #fde8d8; border-left: 4px solid #d62828; }
+    .alert-bp { background: #fff3cd; border-left: 4px solid #f4a261; }
+    .no-alert { color: #52b788; font-size: 14px; text-align: center; padding: 20px; }
+    .refresh-btn { background: #f0f7ff; border: 1px solid #52b788; color: #1a4a35; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; margin-left: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { padding: 10px; text-align: left; background: #f0f7ff; color: #1a4a35; border-bottom: 2px solid #e8f5e9; }
+    td { padding: 10px; border-bottom: 1px solid #f0f0f0; color: #555; }
+    tr:hover { background: #f8fffe; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">🏥 Apna<span>Care</span></div>
+    <a href="/">Logout</a>
+  </nav>
+
+  <h2>Child Dashboard - Parents Overview</h2>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Parent's Status</h3>
+      <div id="parent-status">
+        <div class="status-box status-good">
+          <div class="status-emoji">⏳</div>
+          <div class="status-text">Loading...</div>
+        </div>
+      </div>
+      <div id="health-details"></div>
+    </div>
+
+    <div class="card">
+      <h3>Alerts <button class="refresh-btn" onclick="loadDashboard()">Refresh</button></h3>
+      <div id="alerts-list"><div class="no-alert">Loading alerts...</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Parent's Location</h3>
+      <div id="location-status"><div style="text-align:center;padding:20px;color:#aaa;">Loading...</div></div>
+    </div>
+
+    <div class="card">
+      <h3>BP Trend - Last 7 Days</h3>
+      <canvas id="bpChart" height="200"></canvas>
+    </div>
+
+    <div class="card full-width">
+      <h3>Health Recommendations for Parents</h3>
+      <div id="recommendations"><div style="text-align:center;color:#aaa;padding:20px;">Loading...</div></div>
+    </div>
+
+    <div class="card full-width">
+      <h3>Health History - Last 10 Entries</h3>
+      <div id="health-history"><div style="text-align:center;color:#aaa;padding:20px;">Loading...</div></div>
+    </div>
+  </div>
+
+<script>
+let bpChart = null;
+
+async function loadDashboard() {
+  try {
+    const res = await fetch('/dashboard-data/2');
+    const data = await res.json();
+
+    if (data.health && data.health.length > 0) {
+      const h = data.health[0];
+      const emoji = h.feeling === 'good' ? '😊' : h.feeling === 'okay' ? '😐' : '😟';
+      const cls = h.feeling === 'good' ? 'status-good' : h.feeling === 'okay' ? 'status-okay' : 'status-bad';
+      const txt = h.feeling === 'good' ? 'Feeling Good' : h.feeling === 'okay' ? 'Feeling Okay' : 'Not Well';
+
+      document.getElementById('parent-status').innerHTML =
+        '<div class="status-box ' + cls + '"><div class="status-emoji">' + emoji + '</div><div class="status-text">' + txt + '</div></div>';
+
+      const bpOk = h.bp_systolic <= 120 && h.bp_systolic >= 90;
+      const sgOk = h.sugar_level <= 140 && h.sugar_level >= 70;
+      const bpColor = bpOk ? '#2d6a4f' : '#d62828';
+      const sgColor = sgOk ? '#2d6a4f' : '#d62828';
+      const bpLabel = bpOk ? 'NORMAL' : (h.bp_systolic > 140 ? 'HIGH' : 'LOW');
+      const sgLabel = sgOk ? 'NORMAL' : (h.sugar_level > 140 ? 'HIGH' : 'LOW');
+
+      document.getElementById('health-details').innerHTML =
+        '<div class="health-row"><span class="health-label">BP</span><span class="health-value">' + h.bp_systolic + '/' + h.bp_diastolic + ' mmHg <span style="color:' + bpColor + ';font-size:12px;">(' + bpLabel + ')</span></span></div>' +
+        '<div class="health-row"><span class="health-label">Sugar</span><span class="health-value">' + h.sugar_level + ' mg/dL <span style="color:' + sgColor + ';font-size:12px;">(' + sgLabel + ')</span></span></div>' +
+        '<div class="health-row"><span class="health-label">Notes</span><span class="health-value">' + (h.notes || 'No notes') + '</span></div>';
+
+      const labels = data.health.map(x => x.checkin_date).reverse();
+      const upper = data.health.map(x => x.bp_systolic).reverse();
+      const lower = data.health.map(x => x.bp_diastolic).reverse();
+      if (bpChart) bpChart.destroy();
+      bpChart = new Chart(document.getElementById('bpChart'), {
+        type: 'line',
+        data: { labels: labels, datasets: [
+          { label: 'Systolic', data: upper, borderColor: '#d62828', backgroundColor: 'rgba(214,40,40,0.1)', tension: 0.4, fill: true },
+          { label: 'Diastolic', data: lower, borderColor: '#2d6a4f', backgroundColor: 'rgba(45,106,79,0.1)', tension: 0.4, fill: true }
+        ]},
+        options: { plugins: { legend: { display: true } }, scales: { y: { min: 60, max: 180 } } }
+      });
+
+      let rec = '';
+      if (h.bp_systolic > 140) {
+        rec += '<div style="background:#fde8d8;border-left:4px solid #d62828;border-radius:10px;padding:14px;margin-bottom:10px;"><b style="color:#d62828;">BP is HIGH!</b><br><br>Ask parents to reduce salt | Remind BP medicine | Tell them to rest | Book doctor appointment | Call them now!</div>';
+      }
+      if (h.sugar_level > 140) {
+        rec += '<div style="background:#fff3cd;border-left:4px solid #f4a261;border-radius:10px;padding:14px;margin-bottom:10px;"><b style="color:#856404;">Sugar is HIGH!</b><br><br>Avoid sweets today | Drink more water | Eat vegetables | Short walk | Take diabetes medicine</div>';
+      }
+      if (!rec) {
+        rec = '<div style="background:#d8f3dc;border-left:4px solid #52b788;border-radius:10px;padding:14px;"><b style="color:#2d6a4f;">Parents are Healthy Today!</b><br><br>BP is normal | Sugar is normal | Stay hydrated | Sleep 7-8 hours | Morning walk daily</div>';
+      }
+      document.getElementById('recommendations').innerHTML = rec;
+
+    } else {
+      document.getElementById('parent-status').innerHTML = '<div class="no-alert">No check-in yet!</div>';
+      document.getElementById('recommendations').innerHTML = '<div style="text-align:center;color:#aaa;padding:20px;">Ask parents to check in first!</div>';
+    }
+
+    const alertsDiv = document.getElementById('alerts-list');
+    if (data.alerts && data.alerts.length > 0) {
+      alertsDiv.innerHTML = data.alerts.map(a =>
+        '<div class="alert-item ' + (a.alert_type === 'sos' ? 'alert-sos' : 'alert-bp') + '">' +
+        (a.alert_type === 'sos' ? 'EMERGENCY! ' : 'Alert: ') + a.message + '</div>'
+      ).join('');
+    } else {
+      alertsDiv.innerHTML = '<div class="no-alert">No alerts - Everything is fine!</div>';
+    }
+
+    const locRes = await fetch('/get-location/1');
+    const locData = await locRes.json();
+    const locDiv = document.getElementById('location-status');
+    if (locData.location) {
+      const isHome = locData.location.status === 'home';
+      locDiv.innerHTML = '<div style="text-align:center;padding:20px;background:' + (isHome ? '#d8f3dc' : '#fff3cd') + ';border-radius:12px;"><div style="font-size:40px;">' + (isHome ? '🏠' : '🚶') + '</div><div style="font-size:16px;font-weight:700;color:#1a4a35;margin-top:8px;">' + (isHome ? 'At Home' : 'Outside') + '</div></div>';
+    } else {
+      locDiv.innerHTML = '<div style="text-align:center;color:#aaa;padding:20px;">No location update yet</div>';
+    }
+
+    const histRes = await fetch('/health-history/1');
+    const histData = await histRes.json();
+    const histDiv = document.getElementById('health-history');
+    if (histData.history && histData.history.length > 0) {
+      let rows = '';
+      histData.history.forEach(function(h) {
+        rows += '<tr><td>' + h.checkin_date + '</td><td>' + (h.feeling === 'good' ? 'Good' : h.feeling === 'okay' ? 'Okay' : 'Not Well') + '</td><td>' + h.bp_systolic + '/' + h.bp_diastolic + ' mmHg</td><td>' + h.sugar_level + ' mg/dL</td><td>' + (h.notes || '-') + '</td></tr>';
+      });
+      histDiv.innerHTML = '<table><thead><tr><th>Date</th><th>Feeling</th><th>BP</th><th>Sugar</th><th>Notes</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    } else {
+      histDiv.innerHTML = '<div style="text-align:center;color:#aaa;padding:30px;">No history yet!</div>';
+    }
+
+  } catch(e) {
+    console.error('Error:', e);
+  }
+}
+async function clearAlerts() {
+  await fetch('/clear-alerts', { method: 'POST' });
+  loadDashboard();
+}
+
+loadDashboard();
+setInterval(loadDashboard, 30000);
+</script>
+</body>
+</html>
